@@ -12,14 +12,15 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from dotenv import load_dotenv
-
-load_dotenv()
 import torch
 import torch.nn.functional as F
 from scipy.signal import find_peaks, savgol_filter
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
+from python.config import load_local_env
+
+load_local_env(PROJECT_ROOT)
+
 from utilities.model import CNNMLPModel
 from utilities.src import (
     remove_short_true_segments,

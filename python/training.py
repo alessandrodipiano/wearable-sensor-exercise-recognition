@@ -1,5 +1,6 @@
 
 import sys
+import os
 from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -9,7 +10,7 @@ DATA_DIR = PROJECT_ROOT / "data"
 
 
 
-from dataset_creation import (all_subjects, 
+from python.dataset_creation import (all_subjects,
                                     X_ex,X_seq, y, X_info, all_active_units, inputs_seq                                       
                                     )
 
@@ -327,4 +328,12 @@ results[val_subject] = {
 }
 
 
-torch.save(results, "fold_results.pth")
+results_path = Path(
+    os.environ.get(
+        "TRAINING_RESULTS_PATH",
+        PROJECT_ROOT / "experiments" / "training" / "fold_results.pth",
+    )
+)
+results_path.parent.mkdir(parents=True, exist_ok=True)
+torch.save(results, results_path)
+print(f"Saved fold results to {results_path}")

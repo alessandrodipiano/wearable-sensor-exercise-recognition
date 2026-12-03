@@ -1,13 +1,16 @@
 import sys
+import os
 from pathlib import Path
 
 import torch
 import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from python.config import load_local_env
+
+load_local_env(PROJECT_ROOT)
 
 from utilities.model import CNNMLPModel
 
@@ -137,8 +140,11 @@ def build_model(device=None):
         use_info=True,
     ).to(device)
 
+    checkpoint_path = Path(
+        os.environ.get("MODEL_CHECKPOINT_PATH", PROJECT_ROOT / "fold_results.pth")
+    )
     fold_results = torch.load(
-        PROJECT_ROOT / "fold_results.pth",
+        checkpoint_path,
         map_location=device,
         weights_only=False,
     )
@@ -226,6 +232,13 @@ def run_inference(
     if stats is None:
         raise RuntimeError("Model is missing training-fold normalization statistics.")
     X_seq = (X_seq - stats["seq_mean"]) / stats["seq_std"]
+    # Training sensor dropout is applied after normalization and represents
+    # missing sensors as exact zeros. Restore that representation for channels
+    # absent from a single-sensor live input.
+    unit_to_index = {"u1": 0, "u2": 1, "u3": 2, "u4": 3, "u5": 4}
+    sensor_index = unit_to_index[unit]
+    absent_channels = [i for i in range(45) if i % 5 != sensor_index]
+    X_seq[:, absent_channels, :] = 0.0
     X_info[:, 1:] = (X_info[:, 1:] - stats["info_mean"]) / stats["info_std"]
 
     with torch.no_grad():

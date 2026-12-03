@@ -1,9 +1,10 @@
 import os
 import requests
 import time
-from dotenv import load_dotenv
+from pathlib import Path
+from python.config import load_local_env
 
-load_dotenv()
+load_local_env(Path(__file__).resolve().parents[1])
 
 
 # Copy this from the phyphox app after enabling Remote access
