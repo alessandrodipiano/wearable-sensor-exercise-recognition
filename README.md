@@ -37,9 +37,10 @@ only and saves those statistics with each new checkpoint. Live inference uses
 the saved values and represents absent sensor channels as zeros after
 normalization, matching the training input convention. The preserved historical
 checkpoint predates saved normalization statistics. The updated live application
-defaults to the corrected checkpoint under
-`experiments/controlled_retraining/corrected_mask/`; the historical root
-checkpoint remains unchanged. If you train another checkpoint, set
+defaults to `models/corrected_mask/cnn_s2.pth`. The root `fold_results.pth` is
+the historical checkpoint with aggregate metrics retained and per-repetition
+predictions/labels removed; an exact private copy is kept in the local data
+backup. If you train another checkpoint, set
 `MODEL_CHECKPOINT_PATH` to its path.
 
 The training pipeline retains the existing most-active-sensor augmentation,

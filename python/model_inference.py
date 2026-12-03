@@ -142,10 +142,9 @@ def build_model(device=None):
 
     default_checkpoint = (
         PROJECT_ROOT
-        / "experiments"
-        / "controlled_retraining"
+        / "models"
         / "corrected_mask"
-        / "fold_results.pth"
+        / "cnn_s2.pth"
     )
     checkpoint_path = Path(os.environ.get("MODEL_CHECKPOINT_PATH", default_checkpoint))
     fold_results = torch.load(
@@ -153,7 +152,11 @@ def build_model(device=None):
         map_location=device,
         weights_only=False,
     )
-    fold = fold_results["s2"]
+    fold = fold_results.get("validation_fold")
+    if fold is None:
+        fold = fold_results.get("s2")
+    if fold is None:
+        raise KeyError("Checkpoint is missing its validation fold.")
     model.load_state_dict(fold["model_state_dict"])
     required_stats = ("seq_mean", "seq_std", "info_mean", "info_std")
     missing_stats = [key for key in required_stats if key not in fold]

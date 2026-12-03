@@ -21,5 +21,12 @@ __pycache__/
 .streamlit/secrets.*.toml
 !.streamlit/secrets.toml.example
 
-#data
+# Local participant data and generated datasets
+data/raw/
 data/processed_data.csv
+data/subject_info.csv
+**/processed_data.csv
+phyphox_data.csv
+experiments/controlled_retraining/
+experiments/training/
+img/Sensor position.png
