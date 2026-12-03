@@ -142,7 +142,18 @@ def build_model(device=None):
         map_location=device,
         weights_only=False,
     )
-    model.load_state_dict(fold_results["s2"]["model_state_dict"])
+    fold = fold_results["s2"]
+    model.load_state_dict(fold["model_state_dict"])
+    required_stats = ("seq_mean", "seq_std", "info_mean", "info_std")
+    missing_stats = [key for key in required_stats if key not in fold]
+    if missing_stats:
+        raise RuntimeError(
+            "Checkpoint lacks training-fold normalization statistics. "
+            "Retrain with python/training.py before live inference."
+        )
+    model.normalization_stats = {
+        key: fold[key].to(device) for key in required_stats
+    }
     model.eval()
 
     return model, device
@@ -210,6 +221,12 @@ def run_inference(
     X_seq = X_seq.to(device)
     X_ex = X_ex.to(device)
     X_info = X_info.to(device)
+
+    stats = getattr(model, "normalization_stats", None)
+    if stats is None:
+        raise RuntimeError("Model is missing training-fold normalization statistics.")
+    X_seq = (X_seq - stats["seq_mean"]) / stats["seq_std"]
+    X_info[:, 1:] = (X_info[:, 1:] - stats["info_mean"]) / stats["info_std"]
 
     with torch.no_grad():
         outputs = model(X_seq, X_ex, X_info)

@@ -1,4 +1,5 @@
 import sys
+import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -11,6 +12,9 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from dotenv import load_dotenv
+
+load_dotenv()
 import torch
 import torch.nn.functional as F
 from scipy.signal import find_peaks, savgol_filter
@@ -28,7 +32,7 @@ from utilities.src import (
 # --------------------------------------------------
 
 SIMULATION_SUBJECT = "s2"
-CLINICIAN_EMAIL = "stefanoanthony.rizzuto01@universitadipavia.it"
+CLINICIAN_EMAIL = os.environ.get("CLINICIAN_EMAIL", "")
 LABELS_ORDER = ["correct", "low_amplitude", "fast"]
 
 CNN_MODEL_PATH = "notebooks/CNN/fold_results.pth"

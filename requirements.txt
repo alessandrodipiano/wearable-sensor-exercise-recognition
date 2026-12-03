@@ -1,0 +1,14 @@
+# Runtime dependencies for the Streamlit applications and training pipeline.
+matplotlib
+numpy
+pandas
+plotly
+python-dotenv
+requests
+scikit-learn
+scipy
+streamlit
+torch
+
+# Used by the exploratory XGBoost notebooks.
+xgboost

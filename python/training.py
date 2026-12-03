@@ -1,11 +1,11 @@
 
-import sys 
+import sys
 from pathlib import Path
-sys.path.append(str(Path().resolve().parents[1]))
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-BASE_DIR = Path().resolve()
-PROJECT_ROOT = BASE_DIR.parent   #to go un up the the root
-DATA_DIR = PROJECT_ROOT / "data" 
+DATA_DIR = PROJECT_ROOT / "data"
 
 
 
@@ -66,7 +66,7 @@ def make_most_active_sensor_version(X_seq, active_units, inputs_seq):
 
         X_masked[i, keep_indices, :] = X_seq[i, keep_indices, :]
 
-        return X_masked
+    return X_masked
 
 
 
@@ -81,7 +81,7 @@ def normalize_seq_train_val(X_train, X_val):
     X_train_norm = (X_train - mean) / std
     X_val_norm = (X_val - mean) / std
 
-    return X_train_norm, X_val_norm
+    return X_train_norm, X_val_norm, mean, std
 
 
 def normalize_info_train_val(X_info_train, X_info_val):
@@ -112,7 +112,7 @@ def normalize_info_train_val(X_info_train, X_info_val):
         X_info_val[:, numeric_cols] - mean
     ) / std
 
-    return X_info_train, X_info_val
+    return X_info_train, X_info_val, mean, std
 
 val_subject = "s2"   # subject/patient left out for validation
 
@@ -144,12 +144,12 @@ train_active_units = [all_active_units[i] for i in train_indices]
 val_active_units   = [all_active_units[i] for i in val_indices]
 
 # 1. Normalize using training-fold statistics only
-X_seq_train, X_seq_val = normalize_seq_train_val(
+X_seq_train, X_seq_val, seq_mean, seq_std = normalize_seq_train_val(
     X_seq_train,
     X_seq_val
 )
 
-X_info_train, X_info_val = normalize_info_train_val(
+X_info_train, X_info_val, info_mean, info_std = normalize_info_train_val(
     X_info_train,
     X_info_val
 )
@@ -318,6 +318,10 @@ results[val_subject] = {
     "macro_f1": fold_f1,
     "confusion_matrix": fold_cm,
     "model_state_dict": best_model_state,
+    "seq_mean": seq_mean.cpu(),
+    "seq_std": seq_std.cpu(),
+    "info_mean": info_mean.cpu(),
+    "info_std": info_std.cpu(),
     "predictions": best_preds,
     "labels": best_labels
 }

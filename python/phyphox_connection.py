@@ -1,9 +1,14 @@
+import os
 import requests
 import time
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 # Copy this from the phyphox app after enabling Remote access
-BASE_URL = 'http://192.168.1.11:8080'
+# Set this to the device URL at runtime; do not commit a personal/local address.
+BASE_URL = os.environ.get("PHYPHOX_BASE_URL", "http://127.0.0.1:8080").rstrip("/")
 
 # Change these depending on the experiment
 

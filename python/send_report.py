@@ -5,7 +5,7 @@ import smtplib
 import threading
 from email.message import EmailMessage
 
-CLINICIAN_EMAIL = "stefanoanthony.rizzuto01@universitadipavia.it"
+CLINICIAN_EMAIL = os.environ.get("CLINICIAN_EMAIL", "")
 
 
 def _build_csv(profile: dict, pred_labels: list[str]) -> str:
@@ -38,7 +38,8 @@ def _send(profile: dict, pred_labels: list[str]) -> None:
 
     sender = os.environ.get("GMAIL_USER", "")
     password = os.environ.get("GMAIL_APP_PASSWORD", "")
-    if not sender or not password:
+    recipient = os.environ.get("CLINICIAN_EMAIL", CLINICIAN_EMAIL)
+    if not sender or not password or not recipient:
         return
 
     csv_content = _build_csv(profile, pred_labels)
@@ -47,7 +48,7 @@ def _send(profile: dict, pred_labels: list[str]) -> None:
     msg = EmailMessage()
     msg["Subject"] = f"PT Session Report — {profile['name']} {profile['surname']}"
     msg["From"] = sender
-    msg["To"] = CLINICIAN_EMAIL
+    msg["To"] = recipient
     msg.set_content(
         f"Dear Clinician,\n\n"
         f"Please find attached the session report for "

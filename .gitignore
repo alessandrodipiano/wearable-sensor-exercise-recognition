@@ -2,6 +2,9 @@
 venv/
 .env/
 .venv/
+.env
+.env.*
+!.env.example
 
 # Python cache
 __pycache__/
@@ -12,6 +15,11 @@ __pycache__/
 
 # VS Code
 .vscode/
+
+# Streamlit secrets and local configuration
+.streamlit/secrets.toml
+.streamlit/secrets.*.toml
+!.streamlit/secrets.toml.example
 
 #data
 data/processed_data.csv
