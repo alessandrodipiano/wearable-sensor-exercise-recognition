@@ -36,8 +36,11 @@ Training normalizes sequential and profile inputs with training-fold statistics
 only and saves those statistics with each new checkpoint. Live inference uses
 the saved values and represents absent sensor channels as zeros after
 normalization, matching the training input convention. The preserved historical
-checkpoint predates saved normalization statistics; train a new checkpoint and
-point `MODEL_CHECKPOINT_PATH` to it before using the updated live application.
+checkpoint predates saved normalization statistics. The updated live application
+defaults to the corrected checkpoint under
+`experiments/controlled_retraining/corrected_mask/`; the historical root
+checkpoint remains unchanged. If you train another checkpoint, set
+`MODEL_CHECKPOINT_PATH` to its path.
 
 The training pipeline retains the existing most-active-sensor augmentation,
 with masking applied to every training example. Removing the augmentation is

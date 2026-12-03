@@ -140,9 +140,14 @@ def build_model(device=None):
         use_info=True,
     ).to(device)
 
-    checkpoint_path = Path(
-        os.environ.get("MODEL_CHECKPOINT_PATH", PROJECT_ROOT / "fold_results.pth")
+    default_checkpoint = (
+        PROJECT_ROOT
+        / "experiments"
+        / "controlled_retraining"
+        / "corrected_mask"
+        / "fold_results.pth"
     )
+    checkpoint_path = Path(os.environ.get("MODEL_CHECKPOINT_PATH", default_checkpoint))
     fold_results = torch.load(
         checkpoint_path,
         map_location=device,
